@@ -3,79 +3,206 @@
   "type": "device",
   "name": "Bayrol Pool Access",
   "description": {
-    "en": "Régulateurs de piscine Bayrol",
-    "fr": "Intégration Bayrol Pool Access pour Gladys Assistant.",
-    "de": "Bayrol Pool Access-Integration für Gladys Assistant.",
-    "es": "Integración de Bayrol Pool Access para Gladys Assistant."
+    "en": "Monitor your Bayrol pool controller: pH, redox, water temperature",
+    "fr": "Suivez votre régulateur de piscine Bayrol : pH, redox, température",
+    "de": "Bayrol-Poolregler überwachen: pH, Redox, Wassertemperatur",
+    "es": "Controla tu regulador de piscina Bayrol: pH, redox, temperatura"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-bayrol-pool-access:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-bayrol-pool-access/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Bayrol account",
+        "fr": "Compte Bayrol",
+        "de": "Bayrol-Konto",
+        "es": "Cuenta de Bayrol"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Use the e-mail and password of your Bayrol Pool Access account, and the id (cid) of your controller shown in its web address.",
+        "fr": "Utilisez l’e-mail et le mot de passe de votre compte Bayrol Pool Access, et l’identifiant (cid) du régulateur visible dans son adresse web.",
+        "de": "Verwenden Sie E-Mail und Passwort Ihres Bayrol-Pool-Access-Kontos sowie die Regler-ID (cid) aus der Webadresse.",
+        "es": "Usa el correo y la contraseña de tu cuenta Bayrol Pool Access y el identificador (cid) del regulador que aparece en su dirección web."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.bayrol-poolaccess.de",
+          "label": {
+            "en": "Bayrol Pool Access",
+            "fr": "Bayrol Pool Access",
+            "de": "Bayrol Pool Access",
+            "es": "Bayrol Pool Access"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "text",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "you@example.com",
+        "fr": "vous@exemple.fr",
+        "de": "sie@beispiel.de",
+        "es": "tu@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "cid",
+      "type": "text",
+      "label": {
+        "en": "Controller id (cid)",
+        "fr": "Identifiant du régulateur (cid)",
+        "de": "Regler-ID (cid)",
+        "es": "Identificador del regulador (cid)"
+      },
+      "description": {
+        "en": "The cid of your pool controller in the Pool Access portal.",
+        "fr": "Le cid de votre régulateur dans le portail Pool Access.",
+        "de": "Die cid Ihres Poolreglers im Pool-Access-Portal.",
+        "es": "El cid de tu regulador en el portal Pool Access."
+      },
+      "placeholder": {
+        "en": "e.g. 12345",
+        "fr": "ex. 12345",
+        "de": "z. B. 12345",
+        "es": "p. ej. 12345"
+      },
+      "required": true
+    },
+    {
+      "key": "thresholds",
+      "type": "section",
+      "label": {
+        "en": "Alert thresholds",
+        "fr": "Seuils d’alerte",
+        "de": "Alarmgrenzen",
+        "es": "Umbrales de alerta"
+      },
+      "description": {
+        "en": "A scene trigger fires when pH or redox leaves its range.",
+        "fr": "Un déclencheur de scène part quand le pH ou le redox sort de sa plage.",
+        "de": "Ein Szenen-Auslöser startet, wenn pH oder Redox den Bereich verlassen.",
+        "es": "Un disparador de escena se activa cuando el pH o el redox salen de su rango."
+      }
+    },
+    {
+      "key": "ph_min",
+      "type": "number",
+      "label": {
+        "en": "pH minimum",
+        "fr": "pH minimum",
+        "de": "pH-Minimum",
+        "es": "pH mínimo"
+      },
+      "description": {
+        "en": "Below this pH, the water is too acidic.",
+        "fr": "En dessous, l’eau est trop acide.",
+        "de": "Darunter ist das Wasser zu sauer.",
+        "es": "Por debajo, el agua es demasiado ácida."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 7,
+      "min": 0,
+      "max": 14
+    },
+    {
+      "key": "ph_max",
+      "type": "number",
+      "label": {
+        "en": "pH maximum",
+        "fr": "pH maximum",
+        "de": "pH-Maximum",
+        "es": "pH máximo"
+      },
+      "description": {
+        "en": "Above this pH, the water is too basic.",
+        "fr": "Au-dessus, l’eau est trop basique.",
+        "de": "Darüber ist das Wasser zu basisch.",
+        "es": "Por encima, el agua es demasiado básica."
+      },
+      "required": false,
+      "default": 7.6,
+      "min": 0,
+      "max": 14
+    },
+    {
+      "key": "orp_min",
+      "type": "number",
+      "label": {
+        "en": "Redox minimum (mV)",
+        "fr": "Redox minimum (mV)",
+        "de": "Redox-Minimum (mV)",
+        "es": "Redox mínimo (mV)"
+      },
+      "description": {
+        "en": "Below this value, disinfection is weak.",
+        "fr": "En dessous, la désinfection est faible.",
+        "de": "Darunter ist die Desinfektion schwach.",
+        "es": "Por debajo, la desinfección es débil."
+      },
+      "required": false,
+      "default": 650,
+      "min": 0,
+      "max": 1200
+    },
+    {
+      "key": "orp_max",
+      "type": "number",
+      "label": {
+        "en": "Redox maximum (mV)",
+        "fr": "Redox maximum (mV)",
+        "de": "Redox-Maximum (mV)",
+        "es": "Redox máximo (mV)"
+      },
+      "description": {
+        "en": "Above this value, the water is over-disinfected.",
+        "fr": "Au-dessus, l’eau est sur-désinfectée.",
+        "de": "Darüber ist das Wasser überdesinfiziert.",
+        "es": "Por encima, el agua está sobredesinfectada."
+      },
+      "required": false,
+      "default": 800,
+      "min": 0,
+      "max": 1200
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the Bayrol cloud is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du cloud Bayrol, en secondes (une minute minimum).",
+        "de": "Wie oft die Bayrol-Cloud gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la nube de Bayrol, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +212,235 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Bayrol connection",
+        "fr": "Tester la connexion Bayrol",
+        "de": "Bayrol-Verbindung testen",
+        "es": "Probar la conexión con Bayrol"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "parameter_out_of_range",
+      "label": {
+        "en": "Pool parameter out of range",
+        "fr": "Paramètre de piscine hors plage",
+        "de": "Poolwert außerhalb des Bereichs",
+        "es": "Parámetro de piscina fuera de rango"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The pH or the redox left the range set in the configuration.",
+        "fr": "Le pH ou le redox est sorti de la plage réglée dans la configuration.",
+        "de": "pH oder Redox hat den konfigurierten Bereich verlassen.",
+        "es": "El pH o el redox salieron del rango configurado."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Controller",
+            "fr": "Régulateur",
+            "de": "Regler",
+            "es": "Regulador"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "parameter",
+          "type": "select",
+          "label": {
+            "en": "Parameter",
+            "fr": "Paramètre",
+            "de": "Parameter",
+            "es": "Parámetro"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "ph",
+              "label": {
+                "en": "pH",
+                "fr": "pH",
+                "de": "pH",
+                "es": "pH"
+              }
+            },
+            {
+              "value": "redox",
+              "label": {
+                "en": "Redox",
+                "fr": "Redox",
+                "de": "Redox",
+                "es": "Redox"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "parameter",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Parameter",
+            "fr": "Paramètre",
+            "de": "Parameter",
+            "es": "Parámetro"
+          }
+        },
+        {
+          "key": "direction",
+          "type": "string",
+          "label": {
+            "en": "Direction (low or high)",
+            "fr": "Sens (low ou high)",
+            "de": "Richtung (low oder high)",
+            "es": "Sentido (low o high)"
+          }
+        },
+        {
+          "key": "value",
+          "type": "number",
+          "label": {
+            "en": "Measured value",
+            "fr": "Valeur mesurée",
+            "de": "Messwert",
+            "es": "Valor medido"
+          }
+        },
+        {
+          "key": "min",
+          "type": "number",
+          "label": {
+            "en": "Range minimum",
+            "fr": "Minimum de la plage",
+            "de": "Bereichsminimum",
+            "es": "Mínimo del rango"
+          }
+        },
+        {
+          "key": "max",
+          "type": "number",
+          "label": {
+            "en": "Range maximum",
+            "fr": "Maximum de la plage",
+            "de": "Bereichsmaximum",
+            "es": "Máximo del rango"
+          }
+        }
+      ]
+    },
+    {
+      "key": "controller_offline",
+      "label": {
+        "en": "Controller unreachable",
+        "fr": "Régulateur injoignable",
+        "de": "Regler nicht erreichbar",
+        "es": "Regulador inaccesible"
+      },
+      "description": {
+        "en": "The Bayrol cloud could not be read (sent once per outage).",
+        "fr": "Le cloud Bayrol n’a pas pu être lu (une fois par panne).",
+        "de": "Die Bayrol-Cloud war nicht lesbar (einmal pro Ausfall).",
+        "es": "No se pudo leer la nube de Bayrol (una vez por incidencia)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Controller",
+            "fr": "Régulateur",
+            "de": "Regler",
+            "es": "Regulador"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_measurements",
+      "label": {
+        "en": "Refresh pool measurements",
+        "fr": "Actualiser les mesures de la piscine",
+        "de": "Poolwerte aktualisieren",
+        "es": "Actualizar mediciones de la piscina"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the Bayrol cloud now and return pH, redox and temperature.",
+        "fr": "Lit le cloud Bayrol maintenant et renvoie pH, redox et température.",
+        "de": "Liest die Bayrol-Cloud jetzt und liefert pH, Redox und Temperatur.",
+        "es": "Lee la nube de Bayrol ahora y devuelve pH, redox y temperatura."
+      },
+      "timeout_seconds": 30,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "ph",
+          "type": "number",
+          "label": {
+            "en": "pH",
+            "fr": "pH",
+            "de": "pH",
+            "es": "pH"
+          }
+        },
+        {
+          "key": "redox",
+          "type": "number",
+          "label": {
+            "en": "Redox (mV)",
+            "fr": "Redox (mV)",
+            "de": "Redox (mV)",
+            "es": "Redox (mV)"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Water temperature (°C)",
+            "fr": "Température de l’eau (°C)",
+            "de": "Wassertemperatur (°C)",
+            "es": "Temperatura del agua (°C)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "pool_status",
+      "label": {
+        "en": "Pool status",
+        "fr": "État de la piscine",
+        "de": "Poolstatus",
+        "es": "Estado de la piscina"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Live pH, redox and water temperature, with alerts and a refresh button.",
+        "fr": "pH, redox et température en direct, avec alertes et bouton d’actualisation.",
+        "de": "pH, Redox und Wassertemperatur live, mit Warnungen und Aktualisieren-Knopf.",
+        "es": "pH, redox y temperatura en directo, con alertas y botón de actualización."
+      },
+      "icon": "droplet",
+      "action_timeout_seconds": 30
     }
   ]
 }

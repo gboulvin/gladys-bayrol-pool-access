@@ -30,7 +30,7 @@ const allFields = [
 ];
 
 // Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+const REGISTRY_LEVEL_ACTIONS = [];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -196,9 +196,30 @@ test('the catalog description holds 10 to 100 characters per language', () => {
 test('field placeholders are multi-language objects', () => {
   // Like `label` and `description`: a plain string rejects the manifest.
   const withPlaceholder = allFields.filter((f) => f.placeholder !== undefined);
-  assert.ok(withPlaceholder.length > 0, 'the template demonstrates a placeholder');
   for (const field of withPlaceholder) {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
   }
+});
+
+test('every multi-language text of the manifest carries en, fr, de and es', () => {
+  const missing = [];
+  (function walk(node, path) {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => walk(item, `${path}[${i}]`));
+    } else if (node && typeof node === 'object') {
+      if (typeof node.en === 'string') {
+        for (const lang of ['fr', 'de', 'es']) {
+          if (typeof node[lang] !== 'string') missing.push(`${path}.${lang}`);
+        }
+      } else {
+        for (const [key, value] of Object.entries(node)) walk(value, `${path}.${key}`);
+      }
+    }
+  })(manifest, 'manifest');
+  assert.deepEqual(missing, []);
+});
+
+test('the integration is cloud-only', () => {
+  assert.deepEqual(manifest.transports, ['cloud']);
 });
