@@ -25,6 +25,10 @@ the notes of the version's GitHub Release.
 
 ### Removed
 
+### Fixed
+
+- The manifest `config_schema` uses the field type `string` instead of the invalid `text` (e-mail and controller id), so the store check passes.
+
 - The template demo devices (weather station, plug, light, switch, motion sensor, camera), `src/weather.js` and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/gboulvin/gladys-bayrol-pool-access/commits/main
